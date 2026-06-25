@@ -1,151 +1,126 @@
-# Cuilin 🔗
+# PesenKuy Self-Order
 
-   
+Frontend self-ordering platform untuk F&B — pelanggan bisa pesan menu langsung dari meja mereka via QR code.
 
 ## Introduction
 
-**Cuilin** is a modern and efficient link shortening application designed to simplify URL management. It provides a user-friendly interface for creating short links, customizing slugs, and managing your link portfolio. Built with performance and user experience in mind, Cuilin leverages the latest web technologies to ensure fast redirection and secure authentication.
+**PesenKuy Self-Order** adalah aplikasi frontend untuk sistem pemesanan mandiri (self-ordering) di restoran/kafe. Pelanggan cukup scan QR code di meja, lihat menu, dan langsung pesan tanpa perlu menunggu pelayan. Dilengkapi dengan dashboard admin untuk manajemen menu, payroll, karyawan, dan absensi.
 
-Whether you need to share a long URL on social media or track your link usage, Cuilin offers a streamlined solution.
+## Tech Stack
 
-## Tech Stack 🛠️
+| Kategori | Teknologi |
+|----------|-----------|
+| **Framework** | [Next.js 16](https://nextjs.org/) (App Router) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) |
+| **UI Components** | [shadcn/ui](https://ui.shadcn.com/) (Radix UI) |
+| **State & Data Fetching** | [TanStack Query](https://tanstack.com/query/latest) |
+| **Forms & Validation** | [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/) |
+| **HTTP Client** | [Axios](https://axios-http.com/) |
+| **State Management** | [Zustand](https://zustand-demo.pmnd.rs/) |
+| **Charts** | [Recharts](https://recharts.org/) |
+| **Icons** | [Lucide React](https://lucide.dev/) & [Tabler Icons](https://tabler.io/icons) |
+| **Auth** | Server-side session |
+| **Utilities** | `clsx`, `tailwind-merge`, `sonner` (Toast), `vaul` (Drawers), `@dnd-kit` (Drag & Drop), `next-themes`, `qrcode` |
 
-This project is built using a robust modern tech stack:
+## Main Features
 
-  * **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
-  * **Language:** [TypeScript](https://www.typescriptlang.org/)
-  * **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-  * **UI Components:** [Shadcn UI](https://ui.shadcn.com/) (based on Radix UI)
-  * **State Management & Data Fetching:** [TanStack Query](https://tanstack.com/query/latest) (React Query)
-  * **Forms:** [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/) for validation
-  * **HTTP Client:** [Axios](https://axios-http.com/)
-  * **Charts:** [Recharts](https://recharts.org/)
-  * **Icons:** [Lucide React](https://lucide.dev/) & [Tabler Icons](https://tabler.io/icons)
-  * **Utilities:** `clsx`, `tailwind-merge`, `sonner` (Toast notifications), `vaul` (Drawers)
+### Pelanggan (Self-Order)
+- **Menu Digital:** Lihat menu lengkap dengan kategori, gambar, dan harga.
+- **Keranjang Belanja:** Tambah/hapus item sebelum checkout.
+- **Checkout:** Isi data pemesan dan kirim pesanan langsung ke dapur.
+- **Status Pesanan:** Pantau status pesanan secara real-time.
 
-## Main Features ✨
+### Admin Dashboard
+- **Dashboard:** Overview penjualan, pesanan aktif, dan statistik.
+- **Manajemen Karyawan:** Data karyawan, jabatan, dan golongan.
+- **Payroll:** Generate slip gaji, komponen tetap, dan histori penggajian.
+- **Absensi:** Rekap kehadiran karyawan per bulan.
+- **Master Data:** Atur golongan, jabatan, dan komponen gaji default.
 
-  * **🔗 Link Shortening:** Instantly convert long URLs into compact, shareable links.
-  * **✏️ Custom Slugs:** Create personalized custom aliases for your links (e.g., `yoursite/my-custom-link`).
-  * **🔐 User Authentication:** Secure Sign Up and Login functionality to manage your personal links.
-  * **📊 Dashboard:** A centralized dashboard to view, manage, and track your created links.
-  * **📝 Link Management:** Edit existing links or delete ones you no longer need.
-  * **📋 Quick Copy:** One-click button to copy your short links to the clipboard.
-  * **🌗 Dark Mode:** Fully supported dark and light themes for visual comfort.
-  * **📱 Responsive Design:** optimized for both desktop and mobile devices.
+## Installation & Setup
 
-## Installation & Setup 🚀
-
-Follow these steps to get the project running on your local machine.
-
-### 1\. Clone the repository
+### 1. Clone repository
 
 ```bash
-git clone https://github.com/inirizky/cuilin.git
-cd cuilin
+git clone https://github.com/inirizky/self-order-fnb.git
+cd self-order-fnb
 ```
 
-### 2\. Install dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
-# or
+# atau
 yarn install
-# or
+# atau
 pnpm install
-# or
+# atau
 bun install
 ```
 
-### 3\. Configure Environment Variables
+### 3. Configure Environment Variables
 
-Create a `.env.local` file in the root directory of the project and add the following variables. Adjust the values according to your backend configuration.
+Buat file `.env.local` di root project:
 
 ```env
-# The base URL of your backend API
+# Backend API URL
 NEXT_PUBLIC_BASE_URL=
 
-# The URL of this frontend application (used for copying links)
+# Frontend URL
 NEXT_PUBLIC_FE_URL=
 ```
 
-### 4\. Run the project locally
-
-Start the development server:
+### 4. Jalankan development server
 
 ```bash
 npm run dev
-# or
+# atau
 yarn dev
-# or
+# atau
 pnpm dev
-# or
+# atau
 bun dev
 ```
 
-Open [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000) untuk melihat hasilnya.
 
-### 5\. Build for production
-
-To build the application for production usage:
+### 5. Build untuk production
 
 ```bash
 npm run build
 npm run start
 ```
 
-## Project Structure mj Structure
-
-The project follows the standard Next.js App Router directory structure:
+## Project Structure
 
 ```
-cuilin/
-├── app/                 # App Router pages and layouts
-│   ├── [slug]/          # Dynamic route for link redirection
-│   ├── auth/            # Authentication pages (login/signup)
-│   ├── dashboard/       # Dashboard page and layout
-│   ├── globals.css      # Global styles
-│   ├── layout.tsx       # Root layout
-│   └── page.tsx         # Landing page
-├── components/          # Reusable UI components
-│   ├── ui/              # Shadcn UI primitives (button, input, etc.)
-│   ├── app-sidebar.tsx  # Main application sidebar
-│   ├── navbar.tsx       # Top navigation bar
-│   └── ...              # Other components
-├── hooks/               # Custom React hooks (use-auth, use-mobile, etc.)
-├── lib/                 # Utility functions and API configurations
-│   ├── api/             # Axios instance and auth API calls
-│   ├── utils.ts         # CN utility
-│   └── ...
-├── public/              # Static assets
-└── types/               # TypeScript interfaces (User, Link, etc.)
+self-order/
+├── app/                    # App Router pages & layouts
+│   ├── (auth)/             # Login, Signup, Reset Password
+│   ├── (public)/           # Landing, Menu, Checkout, Order Status
+│   └── (authenticated)/dashboard/
+│       ├── admin/          # Admin: karyawan, payroll, absensi, master
+│       └── user/           # User: profile
+├── components/             # Reusable UI components
+│   ├── ui/                 # shadcn/ui primitives
+│   ├── tenant/             # Self-order components (cart, menu, etc.)
+│   └── ...                 # Dashboard components
+├── hooks/                  # Custom React hooks
+├── lib/                    # Utilities, API config, session
+├── store/                  # Zustand stores (cart, order)
+├── public/                 # Static assets
+└── types/                  # TypeScript interfaces
 ```
 
 ## Usage Example
 
-1.  **Sign Up/Login:** Create an account to access the dashboard.
-2.  **Create a Link:**
-      * Navigate to the dashboard or the home page.
-      * Paste your long URL into the input field.
-      * (Optional) Toggle "Custom link?" to enter a specific slug.
-      * Click "Create New Short Link".
-3.  **Manage Links:**
-      * In the dashboard, view your list of links.
-      * Click the copy icon to share a link.
-      * Use the dropdown menu on a table row to **Edit** or **Delete** a link.
+1. **Scan QR Code** — pelanggan scan QR code di meja.
+2. **Lihat Menu** — browsing menu berdasarkan kategori.
+3. **Pesan** — tambah item ke keranjang, lalu checkout.
+4. **Konfirmasi** — pesanan masuk ke dapur, status bisa dipantau.
+5. **Admin** — login ke dashboard untuk manage karyawan, payroll, dan absensi.
 
-## Contribution Guidelines 🤝
+## License
 
-Contributions are welcome\! If you'd like to improve Cuilin, please follow these steps:
-
-1.  Fork the repository.
-2.  Create a new branch (`git checkout -b feature/AmazingFeature`).
-3.  Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-4.  Push to the branch (`git push origin feature/AmazingFeature`).
-5.  Open a Pull Request.
-
-Please ensure your code follows the existing style and conventions.
-
-## License 📄
-
-This project is licensed under the **MIT License**. Feel free to use and modify it for your own projects.
+This project is licensed under the **MIT License**.
