@@ -2,19 +2,26 @@
 // Types untuk Catalog Tenant / Restoran
 // ============================================================
 
-/** Kategori menu */
+/** Kategori menu — text-only labels, no emoji */
 export interface Category {
   id: string
   name: string
   slug: string
-  emoji: string
 }
 
-/** Varian dari satu menu (misal: ukuran, level pedas) */
-export interface MenuVariant {
+/** Varian option — satu pilihan dalam variant group (misal: "Small", "Medium", "Large") */
+export interface VariantOption {
   id: string
   name: string
-  price: number
+  /** Price override for this option; if null, use MenuItem.price */
+  priceOverride?: number
+}
+
+/** Varian group — grouping of related options (misal: "Ukuran", "Level Pedas") */
+export interface VariantGroup {
+  id: string
+  name: string
+  options: VariantOption[]
 }
 
 /** Item menu */
@@ -25,7 +32,7 @@ export interface MenuItem {
   price: number
   image: string
   categorySlug: string
-  variants?: MenuVariant[]
+  variantGroups?: VariantGroup[]
   isAvailable: boolean
   /** estimated preparation time in minutes */
   prepTime: number
@@ -49,7 +56,8 @@ export type OrderType = "dine_in" | "takeaway" | "self_service"
 /** Item dalam keranjang (sudah dipilih variannya) */
 export interface CartItem {
   menuItem: MenuItem
-  variant?: MenuVariant
+  /** Selected variant options by group ID: { groupId: optionId } */
+  selectedVariants?: Record<string, string>
   quantity: number
   notes: string
 }
@@ -59,7 +67,7 @@ export interface CreateOrderPayload {
   tenantSlug: string
   items: {
     menuItemId: string
-    variantId?: string
+    selectedVariants?: Record<string, string>
     quantity: number
     notes: string
   }[]
@@ -85,9 +93,10 @@ export interface Order {
   createdAt: string
 }
 
+/** Order status enum — matches backend definition */
 export type OrderStatus =
-  | "pending"
-  | "confirmed"
+  | "pending_payment"
+  | "paid"
   | "preparing"
   | "ready"
   | "completed"

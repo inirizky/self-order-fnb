@@ -15,13 +15,13 @@ interface OrderStatusCardProps {
   order: Order
 }
 
-const statusConfig: Record<OrderStatus, { label: string; emoji: string; progress: number }> = {
-  pending: { label: 'Menunggu Konfirmasi', emoji: '⏳', progress: 0 },
-  confirmed: { label: 'Pesanan Dikonfirmasi', emoji: '✅', progress: 25 },
-  preparing: { label: 'Sedang Disiapkan', emoji: '👨‍🍳', progress: 50 },
-  ready: { label: 'Siap Diambil!', emoji: '📢', progress: 75 },
-  completed: { label: 'Pesanan Selesai', emoji: '🎉', progress: 100 },
-  cancelled: { label: 'Dibatalkan', emoji: '❌', progress: 0 },
+const statusConfig: Record<OrderStatus, { label: string; progress: number }> = {
+  pending_payment: { label: 'Menunggu Pembayaran', progress: 0 },
+  paid: { label: 'Pembayaran Diterima', progress: 25 },
+  preparing: { label: 'Sedang Disiapkan', progress: 50 },
+  ready: { label: 'Siap Diambil!', progress: 75 },
+  completed: { label: 'Pesanan Selesai', progress: 100 },
+  cancelled: { label: 'Dibatalkan', progress: 0 },
 }
 
 export function OrderStatusCard({ order }: OrderStatusCardProps) {
@@ -61,14 +61,13 @@ export function OrderStatusCard({ order }: OrderStatusCardProps) {
   return (
     <div className='flex flex-col gap-6'>
       <div className='rounded-xl border border-border/60 bg-card p-6 text-center shadow-xs'>
-        <div className='text-5xl mb-3'>{config.emoji}</div>
-        <h2 className='font-serif text-xl font-bold'>{config.label}</h2>
+        <h2 className='text-xl font-bold'>{config.label}</h2>
         <p className='mt-1 text-sm text-muted-foreground'>
           {currentStatus === 'ready' && 'Tunjukkan QR code di bawah ke kasir untuk mengambil pesanan'}
-          {currentStatus === 'preparing' && 'Koki sedang menyiapkan pesananmu dengan penuh cinta 💕'}
-          {currentStatus === 'confirmed' && 'Pesananmu sudah masuk dan akan segera diproses'}
-          {currentStatus === 'pending' && 'Menunggu konfirmasi dari kasir...'}
-          {currentStatus === 'completed' && 'Terima kasih! Nikmati pesananmu 😊'}
+          {currentStatus === 'preparing' && 'Koki sedang menyiapkan pesananmu dengan penuh cinta'}
+          {currentStatus === 'paid' && 'Pesananmu sudah masuk dan akan segera diproses'}
+          {currentStatus === 'pending_payment' && 'Menunggu konfirmasi pembayaran...'}
+          {currentStatus === 'completed' && 'Terima kasih! Nikmati pesananmu'}
           {currentStatus === 'cancelled' && 'Pesanan telah dibatalkan'}
         </p>
 
@@ -91,7 +90,7 @@ export function OrderStatusCard({ order }: OrderStatusCardProps) {
 
       {isReady && qrDataUrl && (
         <div className='rounded-xl border-2 border-dashed border-primary/30 bg-card p-6 text-center shadow-xs'>
-          <h3 className='mb-3 text-base font-bold text-primary'>✨ Scan QR untuk Mengambil Pesanan</h3>
+          <h3 className='mb-3 text-base font-bold text-primary'>Scan QR untuk Mengambil Pesanan</h3>
           <div className='mx-auto flex items-center justify-center'>
             <div className='rounded-xl bg-background p-3 shadow-xs'>
               <Image src={qrDataUrl} alt='QR Code Pesanan' width={180} height={180} className='h-auto w-auto' priority />
@@ -103,15 +102,37 @@ export function OrderStatusCard({ order }: OrderStatusCardProps) {
 
       {!isReady && !isCompleted && !isCancelled && (
         <div className='rounded-xl border border-border/60 bg-card p-5 shadow-xs'>
-          <h3 className='mb-3 text-sm font-semibold'>🧾 Detail Pesanan</h3>
+          <h3 className='mb-3 text-sm font-semibold'>Detail Pesanan</h3>
           <div className='flex flex-col gap-2'>
             {order.items.map((item, idx) => {
-              const price = item.variant?.price ?? item.menuItem.price
+              let price = item.menuItem.price
+              if (item.selectedVariants && item.menuItem.variantGroups) {
+                for (const group of item.menuItem.variantGroups) {
+                  const selectedOptionId = item.selectedVariants[group.id]
+                  if (selectedOptionId) {
+                    const option = group.options.find(o => o.id === selectedOptionId)
+                    if (option && option.priceOverride !== undefined) {
+                      price = option.priceOverride
+                      break
+                    }
+                  }
+                }
+              }
+
               return (
                 <div key={idx} className='flex items-center justify-between text-sm'>
                   <span className='text-muted-foreground'>
                     {item.quantity}x <span className='font-semibold text-foreground'>{item.menuItem.name}</span>
-                    {item.variant && <span className='text-xs'>({item.variant.name})</span>}
+                    {item.selectedVariants && item.menuItem.variantGroups && (
+                      <span className='text-xs'>
+                        ({item.menuItem.variantGroups.map(g => {
+                          const optId = item.selectedVariants?.[g.id]
+                          if (!optId) return null
+                          const opt = g.options.find(o => o.id === optId)
+                          return opt?.name
+                        }).filter(Boolean).join(', ')})
+                      </span>
+                    )}
                   </span>
                   <span className='font-bold tabular-nums'>
                     Rp {(price * item.quantity).toLocaleString('id-ID')}

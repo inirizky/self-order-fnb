@@ -12,6 +12,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
+import { X, Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
 
 interface CartDrawerProps {
@@ -36,7 +37,6 @@ export function CartDrawer({ open, onOpenChange, tenantSlug }: CartDrawerProps) 
             <DrawerTitle className='text-lg font-bold'>Keranjang Kamu</DrawerTitle>
           </DrawerHeader>
           <div className='flex flex-col items-center gap-3 py-10 text-center px-6'>
-            <span className='text-5xl'>🛒</span>
             <p className='text-sm text-muted-foreground'>Belum ada menu yang dipilih</p>
           </div>
           <DrawerFooter>
@@ -63,22 +63,47 @@ export function CartDrawer({ open, onOpenChange, tenantSlug }: CartDrawerProps) 
 
         <div className='flex flex-col gap-3 overflow-y-auto px-4 py-4'>
           {items.map((item, idx) => {
-            const price = item.variant?.price ?? item.menuItem.price
+            // Calculate price with variant overrides
+            let price = item.menuItem.price
+            if (item.selectedVariants && item.menuItem.variantGroups) {
+              for (const group of item.menuItem.variantGroups) {
+                const selectedOptionId = item.selectedVariants[group.id]
+                if (selectedOptionId) {
+                  const option = group.options.find(o => o.id === selectedOptionId)
+                  if (option && option.priceOverride !== undefined) {
+                    price = option.priceOverride
+                    break
+                  }
+                }
+              }
+            }
+
             return (
-              <div key={`${item.menuItem.id}-${item.variant?.id ?? ''}-${idx}`} className='rounded-xl border border-border/60 bg-card p-3.5 shadow-xs'>
+              <div key={`${item.menuItem.id}-${JSON.stringify(item.selectedVariants || {})}-${idx}`} className='rounded-xl border border-border/60 bg-card p-3.5 shadow-xs'>
                 <div className='flex items-start justify-between gap-2'>
                   <div className='min-w-0 flex-1'>
                     <h4 className='font-semibold text-sm leading-snug truncate'>{item.menuItem.name}</h4>
-                    {item.variant && <p className='mt-0.5 text-xs text-muted-foreground'>{item.variant.name}</p>}
+                    {item.selectedVariants && item.menuItem.variantGroups && (
+                      <div className='mt-0.5 text-xs text-muted-foreground space-y-0.5'>
+                        {item.menuItem.variantGroups.map(group => {
+                          const selectedId = item.selectedVariants?.[group.id]
+                          if (!selectedId) return null
+                          const option = group.options.find(o => o.id === selectedId)
+                          return (
+                            <div key={group.id}>
+                              <span className='font-medium'>{group.name}:</span> {option?.name}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
                   <button
                     onClick={() => removeItem(idx)}
                     className='shrink-0 rounded-full p-1.5 text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive transition-colors'
                     aria-label='Hapus item'
                   >
-                    <svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
-                      <path d='M18 6 6 18' /><path d='m6 6 12 12' />
-                    </svg>
+                    <X className='h-3.5 w-3.5' />
                   </button>
                 </div>
 
@@ -97,7 +122,7 @@ export function CartDrawer({ open, onOpenChange, tenantSlug }: CartDrawerProps) 
                       onClick={() => updateQuantity(idx, item.quantity - 1)}
                       aria-label='Kurang jumlah'
                     >
-                      <svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round'><path d='M5 12h14' /></svg>
+                      <Minus className='h-3 w-3' />
                     </button>
                     <span className='w-7 text-center text-sm font-semibold tabular-nums'>{item.quantity}</span>
                     <button
@@ -105,7 +130,7 @@ export function CartDrawer({ open, onOpenChange, tenantSlug }: CartDrawerProps) 
                       onClick={() => updateQuantity(idx, item.quantity + 1)}
                       aria-label='Tambah jumlah'
                     >
-                      <svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round'><path d='M5 12h14' /><path d='M12 5v14' /></svg>
+                      <Plus className='h-3 w-3' />
                     </button>
                   </div>
                   <span className='text-sm font-bold tabular-nums'>

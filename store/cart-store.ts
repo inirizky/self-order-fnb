@@ -1,16 +1,17 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import type { CartItem, MenuItem, MenuVariant } from "@/types/tenant"
+import type { CartItem, MenuItem } from "@/types/tenant"
 
 interface CartState {
   items: CartItem[]
-  addItem: (menuItem: MenuItem, variant?: MenuVariant, notes?: string) => void
+  addItem: (menuItem: MenuItem, selectedVariants?: Record<string, string>, notes?: string) => void
   removeItem: (index: number) => void
   updateQuantity: (index: number, quantity: number) => void
   updateNotes: (index: number, notes: string) => void
   clearCart: () => void
   totalItems: () => number
   totalPrice: () => number
+  itemInCart: (menuItemId: string, selectedVariants?: Record<string, string>) => number | null
 }
 
 export const useCartStore = create<CartState>()(
@@ -18,13 +19,13 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
 
-      addItem: (menuItem, variant, notes = "") => {
+      addItem: (menuItem, selectedVariants = {}, notes = "") => {
         const items = get().items
-        // Cari item yang same menu + same variant
+        // Cari item yang same menu + same variants
         const existingIndex = items.findIndex(
           (item) =>
             item.menuItem.id === menuItem.id &&
-            item.variant?.id === variant?.id
+            JSON.stringify(item.selectedVariants || {}) === JSON.stringify(selectedVariants)
         )
 
         if (existingIndex >= 0) {
@@ -40,7 +41,7 @@ export const useCartStore = create<CartState>()(
               ...items,
               {
                 menuItem,
-                variant,
+                selectedVariants: Object.keys(selectedVariants).length > 0 ? selectedVariants : undefined,
                 quantity: 1,
                 notes,
               },
@@ -77,9 +78,34 @@ export const useCartStore = create<CartState>()(
 
       totalPrice: () => {
         return get().items.reduce((sum, item) => {
-          const price = item.variant?.price ?? item.menuItem.price
+          let price = item.menuItem.price
+
+          // Calculate price with variant overrides
+          if (item.selectedVariants && item.menuItem.variantGroups) {
+            for (const group of item.menuItem.variantGroups) {
+              const selectedOptionId = item.selectedVariants[group.id]
+              if (selectedOptionId) {
+                const option = group.options.find(o => o.id === selectedOptionId)
+                if (option && option.priceOverride !== undefined) {
+                  price = option.priceOverride
+                  break
+                }
+              }
+            }
+          }
+
           return sum + price * item.quantity
         }, 0)
+      },
+
+      itemInCart: (menuItemId, selectedVariants = {}) => {
+        const items = get().items
+        const index = items.findIndex(
+          (item) =>
+            item.menuItem.id === menuItemId &&
+            JSON.stringify(item.selectedVariants || {}) === JSON.stringify(selectedVariants)
+        )
+        return index >= 0 ? items[index].quantity : null
       },
     }),
     {

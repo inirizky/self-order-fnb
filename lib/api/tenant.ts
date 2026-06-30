@@ -33,7 +33,7 @@ export async function fetchMenuItems(categorySlug?: string): Promise<MenuItem[]>
 /** Buat order baru */
 export async function createOrder(payload: {
   tenantSlug: string
-  items: { menuItemId: string; variantId?: string; quantity: number; notes: string }[]
+  items: { menuItemId: string; selectedVariants?: Record<string, string>; quantity: number; notes: string }[]
   orderType: string
   customerName: string
   customerEmail: string
@@ -45,12 +45,26 @@ export async function createOrder(payload: {
   let total = 0
   const orderItems = payload.items.map((item) => {
     const menuItem = mockMenuItems.find((m) => m.id === item.menuItemId)!
-    const variant = menuItem?.variants?.find((v) => v.id === item.variantId)
-    const price = variant?.price ?? menuItem?.price ?? 0
+
+    // Calculate price with variant overrides
+    let price = menuItem.price
+    if (item.selectedVariants && menuItem.variantGroups) {
+      for (const group of menuItem.variantGroups) {
+        const selectedOptionId = item.selectedVariants[group.id]
+        if (selectedOptionId) {
+          const option = group.options.find(o => o.id === selectedOptionId)
+          if (option && option.priceOverride !== undefined) {
+            price = option.priceOverride
+            break
+          }
+        }
+      }
+    }
+
     total += price * item.quantity
     return {
       menuItem: menuItem!,
-      variant,
+      selectedVariants: item.selectedVariants,
       quantity: item.quantity,
       notes: item.notes,
     }
@@ -70,7 +84,7 @@ export async function createOrder(payload: {
     customerEmail: payload.customerEmail,
     customerPhone: payload.customerPhone,
     total,
-    status: "pending",
+    status: "pending_payment",
     qrCodeUrl: `order-${Date.now()}`, // akan diencode jadi QR
     estimatedPrepTime,
     createdAt: new Date().toISOString(),
@@ -86,5 +100,5 @@ export async function fetchOrderStatus(orderId: string): Promise<OrderStatus> {
   if (age > 30000) return "completed"
   if (age > 15000) return "ready"
   if (age > 7000) return "preparing"
-  return "confirmed"
+  return "paid"
 }

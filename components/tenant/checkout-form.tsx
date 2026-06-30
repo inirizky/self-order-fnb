@@ -60,7 +60,7 @@ export function CheckoutForm({ tenantSlug }: CheckoutFormProps) {
         tenantSlug,
         items: items.map((item) => ({
           menuItemId: item.menuItem.id,
-          variantId: item.variant?.id,
+          selectedVariants: item.selectedVariants,
           quantity: item.quantity,
           notes: item.notes,
         })),
@@ -160,12 +160,35 @@ export function CheckoutForm({ tenantSlug }: CheckoutFormProps) {
         <h2 className='mb-3 text-base font-bold'>Ringkasan Pesanan</h2>
         <div className='flex flex-col gap-2'>
           {items.map((item, idx) => {
-            const price = item.variant?.price ?? item.menuItem.price
+            // Calculate price with variant overrides
+            let price = item.menuItem.price
+            if (item.selectedVariants && item.menuItem.variantGroups) {
+              for (const group of item.menuItem.variantGroups) {
+                const selectedOptionId = item.selectedVariants[group.id]
+                if (selectedOptionId) {
+                  const option = group.options.find(o => o.id === selectedOptionId)
+                  if (option && option.priceOverride !== undefined) {
+                    price = option.priceOverride
+                    break
+                  }
+                }
+              }
+            }
+
             return (
               <div key={idx} className='flex items-center justify-between text-sm'>
                 <span className='text-muted-foreground min-w-0 mr-2 truncate'>
                   {item.quantity}× <span className='font-semibold text-foreground'>{item.menuItem.name}</span>
-                  {item.variant && <span className='text-muted-foreground/70'> ({item.variant.name})</span>}
+                  {item.selectedVariants && item.menuItem.variantGroups && (
+                    <span className='text-muted-foreground/70'>
+                      {' '}({item.menuItem.variantGroups.map(g => {
+                        const optId = item.selectedVariants?.[g.id]
+                        if (!optId) return null
+                        const opt = g.options.find(o => o.id === optId)
+                        return opt?.name
+                      }).filter(Boolean).join(', ')})
+                    </span>
+                  )}
                 </span>
                 <span className='font-bold tabular-nums shrink-0'>
                   Rp {(price * item.quantity).toLocaleString('id-ID')}

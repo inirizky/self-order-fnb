@@ -16,11 +16,11 @@ export const mockTenant: TenantProfile = {
 }
 
 export const mockCategories: Category[] = [
-  { id: "cat-1", name: "Kopi", slug: "kopi", emoji: "☕" },
-  { id: "cat-2", name: "Non-Kopi", slug: "non-kopi", emoji: "🧋" },
-  { id: "cat-3", name: "Makanan Ringan", slug: "makanan-ringan", emoji: "🥐" },
-  { id: "cat-4", name: "Makanan Berat", slug: "makanan-berat", emoji: "🍛" },
-  { id: "cat-5", name: "Dessert", slug: "dessert", emoji: "🍰" },
+  { id: "cat-1", name: "Kopi", slug: "kopi" },
+  { id: "cat-2", name: "Non-Kopi", slug: "non-kopi" },
+  { id: "cat-3", name: "Makanan Ringan", slug: "makanan-ringan" },
+  { id: "cat-4", name: "Makanan Berat", slug: "makanan-berat" },
+  { id: "cat-5", name: "Dessert", slug: "dessert" },
 ]
 
 export const mockMenuItems: MenuItem[] = [
@@ -35,9 +35,15 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "kopi",
     isAvailable: true,
     prepTime: 3,
-    variants: [
-      { id: "var-1a", name: "Single Shot", price: 25000 },
-      { id: "var-1b", name: "Double Shot", price: 35000 },
+    variantGroups: [
+      {
+        id: "vg-1-shot",
+        name: "Ukuran Shot",
+        options: [
+          { id: "vo-1a", name: "Single Shot", priceOverride: 25000 },
+          { id: "vo-1b", name: "Double Shot", priceOverride: 35000 },
+        ],
+      },
     ],
   },
   {
@@ -50,9 +56,15 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "kopi",
     isAvailable: true,
     prepTime: 5,
-    variants: [
-      { id: "var-2a", name: "Regular", price: 35000 },
-      { id: "var-2b", name: "Large", price: 42000 },
+    variantGroups: [
+      {
+        id: "vg-2-size",
+        name: "Ukuran",
+        options: [
+          { id: "vo-2a", name: "Regular", priceOverride: 35000 },
+          { id: "vo-2b", name: "Large", priceOverride: 42000 },
+        ],
+      },
     ],
   },
   {
@@ -65,9 +77,15 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "kopi",
     isAvailable: true,
     prepTime: 6,
-    variants: [
-      { id: "var-3a", name: "Iced", price: 45000 },
-      { id: "var-3b", name: "Hot", price: 43000 },
+    variantGroups: [
+      {
+        id: "vg-3-temp",
+        name: "Suhu",
+        options: [
+          { id: "vo-3a", name: "Iced", priceOverride: 45000 },
+          { id: "vo-3b", name: "Hot", priceOverride: 43000 },
+        ],
+      },
     ],
   },
   {
@@ -92,9 +110,15 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "non-kopi",
     isAvailable: true,
     prepTime: 5,
-    variants: [
-      { id: "var-5a", name: "Iced", price: 40000 },
-      { id: "var-5b", name: "Hot", price: 38000 },
+    variantGroups: [
+      {
+        id: "vg-5-temp",
+        name: "Suhu",
+        options: [
+          { id: "vo-5a", name: "Iced", priceOverride: 40000 },
+          { id: "vo-5b", name: "Hot", priceOverride: 38000 },
+        ],
+      },
     ],
   },
   {
@@ -152,10 +176,16 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "makanan-ringan",
     isAvailable: true,
     prepTime: 7,
-    variants: [
-      { id: "var-10a", name: "Saus Sambal", price: 25000 },
-      { id: "var-10b", name: "Saus Mayo", price: 25000 },
-      { id: "var-10c", name: "Saus Keju", price: 30000 },
+    variantGroups: [
+      {
+        id: "vg-10-sauce",
+        name: "Pilih Saus",
+        options: [
+          { id: "vo-10a", name: "Saus Sambal", priceOverride: 25000 },
+          { id: "vo-10b", name: "Saus Mayo", priceOverride: 25000 },
+          { id: "vo-10c", name: "Saus Keju", priceOverride: 30000 },
+        ],
+      },
     ],
   },
   {
@@ -168,10 +198,16 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "makanan-ringan",
     isAvailable: true,
     prepTime: 12,
-    variants: [
-      { id: "var-11a", name: "BBQ", price: 35000 },
-      { id: "var-11b", name: "Pedas Manis", price: 35000 },
-      { id: "var-11c", name: "Soy Garlic", price: 35000 },
+    variantGroups: [
+      {
+        id: "vg-11-sauce",
+        name: "Pilih Saus",
+        options: [
+          { id: "vo-11a", name: "BBQ", priceOverride: 35000 },
+          { id: "vo-11b", name: "Pedas Manis", priceOverride: 35000 },
+          { id: "vo-11c", name: "Soy Garlic", priceOverride: 35000 },
+        ],
+      },
     ],
   },
   // === MAKANAN BERAT ===
@@ -185,10 +221,16 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "makanan-berat",
     isAvailable: true,
     prepTime: 15,
-    variants: [
-      { id: "var-12a", name: "Original", price: 45000 },
-      { id: "var-12b", name: "Extra Pedas", price: 45000 },
-      { id: "var-12c", name: "+ Telur Ganda", price: 52000 },
+    variantGroups: [
+      {
+        id: "vg-12-level",
+        name: "Level Pedas",
+        options: [
+          { id: "vo-12a", name: "Original", priceOverride: 45000 },
+          { id: "vo-12b", name: "Extra Pedas", priceOverride: 45000 },
+          { id: "vo-12c", name: "+ Telur Ganda", priceOverride: 52000 },
+        ],
+      },
     ],
   },
   {
@@ -206,16 +248,22 @@ export const mockMenuItems: MenuItem[] = [
     id: "menu-14",
     name: "Chicken Steak",
     description:
-      "Ayam fillet panggang dengan saus mushroom, kentang tumbuk, dan sayuran rebus.",
+      "Ayam fillet panggang dengan saus mushroom, kentang tumbik, dan sayuran rebus.",
     price: 55000,
     image: "/placeholder.svg",
     categorySlug: "makanan-berat",
     isAvailable: true,
     prepTime: 20,
-    variants: [
-      { id: "var-14a", name: "Saus Mushroom", price: 55000 },
-      { id: "var-14b", name: "Saus BBQ", price: 55000 },
-      { id: "var-14c", name: "Saus Lada Hitam", price: 55000 },
+    variantGroups: [
+      {
+        id: "vg-14-sauce",
+        name: "Pilih Saus",
+        options: [
+          { id: "vo-14a", name: "Saus Mushroom", priceOverride: 55000 },
+          { id: "vo-14b", name: "Saus BBQ", priceOverride: 55000 },
+          { id: "vo-14c", name: "Saus Lada Hitam", priceOverride: 55000 },
+        ],
+      },
     ],
   },
   // === DESSERT ===
@@ -251,9 +299,15 @@ export const mockMenuItems: MenuItem[] = [
     categorySlug: "dessert",
     isAvailable: true,
     prepTime: 3,
-    variants: [
-      { id: "var-17a", name: "Vanila + Cokelat + Strawberry", price: 30000 },
-      { id: "var-17b", name: "Matcha + Cokelat + Vanila", price: 35000 },
+    variantGroups: [
+      {
+        id: "vg-17-combo",
+        name: "Kombinasi Rasa",
+        options: [
+          { id: "vo-17a", name: "Vanila + Cokelat + Strawberry", priceOverride: 30000 },
+          { id: "vo-17b", name: "Matcha + Cokelat + Vanila", priceOverride: 35000 },
+        ],
+      },
     ],
   },
 ]
